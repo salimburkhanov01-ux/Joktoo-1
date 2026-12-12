@@ -17,15 +17,17 @@ Object.keys(NV3).forEach(l=>NV3[l].split('|').forEach((v,i)=>L[l][NK3[i]]=v));
 const MN={ky:['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'],ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December'],tr:['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']},YS={ky:' жыл',ru:' г.',en:'',tr:''};
 const ld=k=>{const[y,m,d]=k.split('-');return S.lang==='ky'?(+d)+'-'+MN.ky[+m-1]+', '+y+'-жыл':(+d)+' '+MN[S.lang][+m-1]+' '+y+YS[S.lang]},lds=k=>{const[y,m,d]=k.split('-');return S.lang==='ky'?(+d)+'-'+MN.ky[+m-1]:(+d)+' '+MN[S.lang][+m-1]};
 const wrange=(a,b)=>S.lang!=='ky'&&a.slice(0,7)===b.slice(0,7)?(+a.slice(8))+' – '+ld(b):lds(a)+' – '+ld(b);
+const NK4='bk rs da'.split(' '),NV4={ky:'Папкага сактоо|Калыбына келтирүү|Баарын өчүрүү',ru:'Сохранить в папку|Восстановить|Удалить всё',en:'Save to folder|Restore|Delete all',tr:'Klasöre kaydet|Geri yükle|Hepsini sil'};
+Object.keys(NV4).forEach(l=>NV4[l].split('|').forEach((v,i)=>L[l][NK4[i]]=v));
 const KEY="AIzaSyDcdv7Oeye4gchLLknpCSrTA0AAGp7urN0",FB='https://firestore.googleapis.com/v1/projects/joktoo/databases/(default)/documents/',DP='projects/joktoo/databases/(default)/documents/ws/';
 const nk=n=>n.trim().replace(/\s+/g,' '),wid=c=>'w'+[...c].map(x=>x.charCodeAt(0).toString(16)).join('');
-let role=localStorage.getItem('ykr')||'',pt,S;try{S=JSON.parse(localStorage.getItem('yk'))}catch(e){}
+let role=localStorage.getItem('ykr')||'',pt,bt,S;try{S=JSON.parse(localStorage.getItem('yk'))}catch(e){}
 S=Object.assign({lang:'ky',hours:8,bg:'#FBF6E9',al:null,pw:null},S||{});
 if(S.code&&S.objs&&S.objs.length)S.objs.forEach(o=>{if(!o.code){o.code=S.code;o.showAll=S.showAll}});
 if(!S.objs){S.objs=(S.people&&S.people.length)?[{id:'o'+Date.now(),name:'',people:S.people,att:S.att||{},hol:S.hol||{},notes:S.notes||[],addr:S.addr||{}}]:[]}
 if(role==='w'){try{const w=JSON.parse(localStorage.getItem('ykw'));if(w&&w.data)S=Object.assign(S,{objs:w.data.objs||[],hours:w.data.hours,showAll:w.data.showAll})}catch(e){}}
 let off=0,view='main',D=null;
-const $=s=>document.querySelector(s),save=()=>{if(role==='w')return;if(role==='u'&&hasCode()){S.dirty=1;clearTimeout(pt);pt=setTimeout(push,1500)}try{localStorage.setItem('yk',JSON.stringify(S))}catch(e){}toast(L[S.lang].sv+' ✓')};
+const $=s=>document.querySelector(s),save=()=>{if(role==='w')return;if(role==='u'&&hasCode()){S.dirty=1;clearTimeout(pt);pt=setTimeout(push,1500)}try{localStorage.setItem('yk',JSON.stringify(S))}catch(e){}toast(L[S.lang].sv+' ✓');if(role==='u'){clearTimeout(bt);bt=setTimeout(backup,2500)}};
 const pd=n=>String(n).padStart(2,'0'),fmt=d=>d.getFullYear()+'-'+pd(d.getMonth()+1)+'-'+pd(d.getDate());
 const show=k=>k.split('-').reverse().join('.'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=x=>String(Math.round(x*100)/100).replace('.',','),today=()=>fmt(new Date());
@@ -45,8 +47,8 @@ const svgShare='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentCol
 const svgGear='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="2.2 2.2"/><circle cx="12" cy="12" r="6.5" stroke-width="2"/><circle cx="12" cy="12" r="2.5" stroke-width="2"/></svg>';
 function render(){setD();if(!D)view='objs';document.body.style.background=S.bg;const f=view==='objs'?rObjs:view==='notes'?rNotes:view==='tot'?rTot:view==='arch'?rArch:rMain;let html;try{html=f()}catch(e){html='<pre style="white-space:pre-wrap;color:#B03A2E">'+esc(String(e&&e.message||e))+'</pre><button class="b" onclick="location.reload()">↻</button>'}$('#app').innerHTML=html}
 function rMain(){const T=L[S.lang],w=week(),nd=new Set(D.notes.map(n=>n.date));
-let h='<div style="display:flex;align-items:center;gap:8px;margin:12px 0 6px">'+(role==='w'&&S.objs.length<2?'':'<button class="b g np" data-a="objs" style="padding:0 12px">‹</button>')+'<b data-a="ren" style="flex:1;font-size:17px">'+esc(D.name||'')+'</b></div><div class="np" style="display:flex;gap:8px;margin-bottom:8px">'+(role==='w'?'':'<button class="b" style="flex:1;background:#B03A2E" data-a="notes">'+T.nt+'</button>')+'<button class="b" style="flex:1" data-a="tot">'+T.ta+'</button><button class="b g" style="flex:1" data-a="arch">'+T.ar+'</button></div>';
-h+='<input id="addr" placeholder="'+T.addr+'" value="'+esc(D.addr[w[0]]||'')+'">';
+let h='<div style="display:flex;align-items:center;gap:8px;margin:12px 0 6px">'+(role==='w'&&S.objs.length<2?'':'<button class="b g np" data-a="objs" style="padding:0 12px">‹</button>')+'</div><div class="np" style="display:flex;gap:8px;margin-bottom:8px">'+(role==='w'?'':'<button class="b" style="flex:1;background:#B03A2E" data-a="notes">'+T.nt+'</button>')+'<button class="b" style="flex:1" data-a="tot">'+T.ta+'</button><button class="b g" style="flex:1" data-a="arch">'+T.ar+'</button></div>';
+h+='<div data-a="ren" style="text-align:center;font-weight:800;font-size:17px;margin:2px 0 8px">'+esc(D.name||'')+'</div>';
 h+='<div class="np" style="display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:8px 0;gap:6px"><button class="b g" data-a="prev">‹</button><span style="text-align:center;font-size:13px">'+wrange(w[0],w[6])+'</span><button class="b g" data-a="next">›</button></div>';
 h+='<div class="r hd"><span>№</span><span class="nm">'+T.n+'</span>'+w.map((k,i)=>'<span data-hd="'+k+'" class="'+(i>4||D.hol[k]?'red':'')+'">'+T.d[i]+'<br>'+k.slice(8)+(nd.has(k)?'<i class="dot"></i>':'')+'</span>').join('')+'<span>'+T.tt+'</span></div>';
 D.people.forEach((p,n)=>{let t=0;h+='<div class="r"><span>'+(n+1)+'</span><span class="nm" data-p="'+p.id+'">'+esc(p.name||'…')+'</span>';
@@ -56,8 +58,8 @@ const v=D.att[p.id+'|'+k];t+=val(v);const hn=D.notes.some(n=>n.who===p.id&&n.dat
 h+='<b style="color:#1F6F6B">'+num(t)+'</b></div>'});
 h+=role==='w'?'<div class="np" style="display:flex;gap:8px;margin:12px 0"><button class="b" style="flex:1" data-a="sync">'+T.sy+'</button><button class="b g" data-a="out">'+T.out+'</button></div>':'<div class="np" style="display:flex;gap:8px;margin:12px 0"><button class="b g" data-a="save" style="padding:0 10px">'+T.sv+'</button><button class="b" style="flex:1" data-a="addp">'+(D.people.length>=50?T.max:T.add)+'</button><button class="b g" data-a="shall" aria-label="'+T.sh+'">'+svgShare+'</button><button class="b g" data-a="prt">'+T.pr+'</button><button class="b g" data-a="set" aria-label="'+T.s+'">'+svgGear+'</button></div>';
 return h}
-function rObjs(){const T=L[S.lang];let h='<h1>'+T.ob+'</h1>';S.objs.forEach((o,i)=>{h+='<div class="nc" data-o="'+o.id+'" style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(o.name||('№'+(i+1)))+'</b>'+(role==='w'?'':'<span data-od="'+o.id+'" style="padding:8px 4px">✕</span>')+'</div>'});
-return h+(role==='w'?'':'<button class="b" style="width:100%;margin:10px 0" data-a="newobj">'+T.no+'</button>')}
+function rObjs(){const T=L[S.lang];let h=D?back+T.ob+'</b></div>':'<h1>'+T.ob+'</h1>';S.objs.forEach((o,i)=>{h+='<div class="nc" data-o="'+o.id+'" style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(o.name||('№'+(i+1)))+'</b>'+(role==='w'?'':'<span data-od="'+o.id+'" style="padding:8px 4px">✕</span>')+'</div>'});
+return h+(role==='w'?'':'<button class="b" style="width:100%;margin:10px 0" data-a="newobj">'+T.no+'</button>'+(D?'':'<button class="b g" style="width:100%" data-a="out">'+T.out+'</button>'))}
 function rNotes(){const T=L[S.lang];let h=back+T.nt+'</b></div>';
 D.notes.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(n=>{const q=D.people.find(x=>x.id===n.who);
 h+='<div class="nc"><div style="display:flex;justify-content:space-between;color:#B03A2E;font-weight:700;font-size:12px"><span>'+ld(n.date)+' '+n.time+'</span><span data-dn="'+n.id+'">✕</span></div><b>'+esc(q?q.name:'')+'</b><div>'+esc(n.text)+'</div></div>'});
@@ -68,9 +70,25 @@ D.people.forEach(p=>{const ws=wkSums(p,e),t=ws.reduce((a,x)=>a+x[2],0);all+=t;ws
 h+='<div class="nc"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(p.name)+'</b>'+(p.stop?'<div class="red" style="font-size:11px">'+ld(p.stop)+' '+T.stp+'</div>':'')+'</div><div style="display:flex;gap:10px;align-items:center"><b style="font-size:17px;color:#1F6F6B">'+num(t)+' '+T.dd+'</b><button class="b g" style="padding:0 10px" data-sh="'+p.id+'">'+svgShare+'</button></div></div><div class="wk">'+ws.map(x=>'<span>'+fw(x)+': <b>'+num(x[2])+'</b></span>').join('')+'</div></div>'});
 h+='<div class="nc" style="border-left-color:#1F6F6B"><div style="display:flex;justify-content:space-between"><b>'+T.all+'</b><b style="font-size:18px;color:#1F6F6B">'+num(all)+' '+T.dd+'</b></div><div class="wk">'+Object.keys(wk).sort().map(k=>'<span>'+fw(wk[k][0])+': <b>'+num(wk[k][1])+'</b></span>').join('')+'</div></div>';
 return h+'<button class="b" style="width:100%;margin:10px 0" data-a="shtot">'+T.sh+'</button>'}
-function rArch(){const T=L[S.lang],e=lastDay(),wk={};D.people.forEach(p=>wkSums(p,e).forEach(x=>wk[x[0]]=[x,(wk[x[0]]?wk[x[0]][1]:0)+x[2]]));
-let h=back+T.ar+'</b></div>';Object.keys(wk).sort().reverse().forEach(k=>{const x=wk[k][0];h+='<div class="nc" data-wk="'+x[0]+'" style="display:flex;justify-content:space-between;border-left-color:#1F6F6B"><b>'+wrange(x[0],x[1])+'</b><b style="color:#1F6F6B">'+num(wk[k][1])+' '+T.dd+'</b></div>'});return h}
+function rArch(){const T=L[S.lang],e=lastDay(),wk={};const has=new Set(Object.keys(D.att).map(k=>mon(k.split('|')[1])));
+D.people.forEach(p=>wkSums(p,e).forEach(x=>{if(has.has(x[0]))wk[x[0]]=[x,(wk[x[0]]?wk[x[0]][1]:0)+x[2]]}));
+let h=back+T.ar+'</b></div>';
+Object.keys(wk).sort().reverse().forEach(k=>{const x=wk[k][0];h+='<div class="nc" data-wk="'+x[0]+'" style="display:flex;justify-content:space-between;align-items:center;border-left-color:#1F6F6B"><b>'+wrange(x[0],x[1])+'</b><span style="display:flex;gap:10px;align-items:center"><b style="color:#1F6F6B">'+num(wk[k][1])+' '+T.dd+'</b>'+(role==='w'?'':'<button class="b g" style="padding:0 10px;min-height:36px;color:#B03A2E" data-dw="'+x[0]+'">'+T.rm+'</button>')+'</span></div>'});
+if(role!=='w'&&Object.keys(wk).length)h+='<button class="b" style="width:100%;margin:10px 0;background:#B03A2E" data-a="delall">'+T.da+'</button>';return h}
 function newObjModal(){const T=L[S.lang];modal('<label>'+T.oa+'</label><input id="on" autocomplete="off"><button class="b" data-a="saveobj">'+T.ok+'</button>')}
+const FSd='Joktoo deptery',FSx=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+async function backup(){const F=FSx();if(!F||role!=='u')return false;const keep=D;
+try{try{await F.requestPermissions()}catch(e){}
+const wf=(p,d)=>F.writeFile({path:FSd+'/'+p,data:d,directory:'DOCUMENTS',encoding:'utf8',recursive:true});
+const all=JSON.parse(JSON.stringify(S));delete all.pw;await wf('all.json',JSON.stringify(all));
+for(const o of S.objs){const nm=((o.name||'obj').replace(/[\\/:*?"<>|]/g,'_').slice(0,40))||o.id;D=o;
+await wf(nm+'.json',JSON.stringify(o));
+await wf(nm+'.txt',(o.name||'')+'\n\n'+o.people.map(p=>pText(p,lastDay())).join('\n\n'))}
+D=keep;return true}catch(e){D=keep;return false}}
+async function restore(){const F=FSx(),T=L[S.lang];if(!F)return alert(T.nf);
+try{try{await F.requestPermissions()}catch(e){}
+const r=await F.readFile({path:FSd+'/all.json',directory:'DOCUMENTS',encoding:'utf8'});const d=JSON.parse(r.data);if(!d.objs)throw 0;
+if(!confirm(T.rs+'?'))return;S=Object.assign({},d,{pw:S.pw});save();view='main';render();toast(T.rs+' ✓')}catch(e){alert(T.nf)}}
 async function push(){if(role!=='u'||!hasCode()||!navigator.onLine)return false;const mk=(id,d)=>({update:{name:DP+id,fields:{data:{stringValue:JSON.stringify(d)}}}});
 const slim=(o,ps)=>{const at={};ps.forEach(p=>{for(const k in o.att)if(k.startsWith(p.id+'|'))at[k]=o.att[k]});return{id:o.id,name:o.name,people:ps,att:at,hol:o.hol,addr:o.addr}};
 const wr=[];S.objs.filter(o=>o.code).forEach(o=>{const names=new Set(o.people.filter(p=>p.name).map(p=>nk(p.name)));
@@ -85,34 +103,36 @@ if(!q)alert(T.sy+(g?' ✓':' ✗'))}
 function showRole(){const T=L[S.lang],el=$('#rl');el.style.display='flex';el.innerHTML='<h1>'+T.t+'</h1><button class="b" data-a="roleu">'+T.us+'</button><button class="b" style="background:#2B2A28" data-a="rolew">'+T.wk+'</button>'}
 function wForm(){const T=L[S.lang];$('#rl').innerHTML='<h1>'+T.wk+'</h1><input id="wn" placeholder="'+T.nm+'" autocomplete="off"><input id="wc" type="password" placeholder="'+T.pw+'" autocomplete="off"><button class="b" data-a="wgo">'+({ky:'Кирүү',ru:'Войти',en:'Log in',tr:'Giriş'})[S.lang]+'</button>'}
 async function wLogin(){const T=L[S.lang],code=$('#wc').value.trim(),name=$('#wn').value.trim();const d=code&&name?await fetchW(code,name):null;if(!d){alert(T.nf);return}localStorage.setItem('ykw',JSON.stringify({code,name,data:d}));localStorage.setItem('ykr','w');location.reload()}
-function modal(h){$('#m').innerHTML='<div>'+h+'</div>';$('#m').style.display='flex'}
+function modal(h){$('#m').innerHTML='<div><div style="text-align:right;margin:-6px 0 -2px"><span data-a="mclose" style="font-size:24px;padding:4px 12px">✕</span></div>'+h+'</div>';$('#m').style.display='flex'}
 const close=()=>{$('#m').style.display='none';render()};
 function pText(p,e){const T=L[S.lang];let t=p.name+'\n'+(p.start?show(p.start)+' '+T.came+'\n':'')+T.tt+': '+num(total(p,e))+' '+T.dd;if(p.stop)t+='\n'+show(p.stop)+' '+T.stp;return t}
 async function share(t){try{const C=window.Capacitor&&Capacitor.Plugins;if(C&&C.Share)return await C.Share.share({text:t});if(navigator.share)return await navigator.share({text:t})}catch(e){}prompt('',t)}
 async function setAlarm(){const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!N)return;try{await N.cancel({notifications:[{id:1}]});if(S.al&&S.al.on){await N.requestPermissions();const[h,m]=S.al.t.split(':').map(Number);await N.schedule({notifications:[{id:1,title:L[S.lang].t,body:L[S.lang].alb,schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]})}}catch(e){}}
-function ask(type,title,cb){const el=$('#lk');el.style.display='flex';let s='';
+function ask(type,title,cb,cc){const el=$('#lk');el.style.display='flex';let s='';
 const done=()=>{const x=s;s='';cb(x)};
 if(type==='pin'){const dots=()=>'●'.repeat(s.length)+'○'.repeat(4-s.length);
-const draw=()=>{el.innerHTML='<h2>'+title+'</h2><div id="dt" style="font-size:28px;letter-spacing:8px">'+dots()+'</div><div class="kp">'+[1,2,3,4,5,6,7,8,9,'x',0,'✕'].map(k=>'<button data-k="'+k+'">'+(k==='x'?'':k)+'</button>').join('')+'</div>'+(S.pw?'':'<button class="b g" data-a="lkx">✕</button>')};
+const draw=()=>{el.innerHTML='<h2>'+title+'</h2><div id="dt" style="font-size:28px;letter-spacing:8px">'+dots()+'</div><div class="kp">'+[1,2,3,4,5,6,7,8,9,'x',0,'✕'].map(k=>'<button data-k="'+k+'">'+(k==='x'?'':k)+'</button>').join('')+'</div>'+(cc?'<button class="b g" data-a="lkx">✕</button>':'')};
 draw();el.onclick=e=>{const k=e.target.dataset.k;if(k===undefined)return;if(k==='✕')s=s.slice(0,-1);else if(k!=='x')s+=k;draw();if(s.length===4)setTimeout(done,150)}}
-else{el.innerHTML='<h2>'+title+'</h2><div id="pat">'+[1,2,3,4,5,6,7,8,9].map(i=>'<i data-d="'+i+'"></i>').join('')+'</div>'+(S.pw?'':'<button class="b g" data-a="lkx">✕</button>');el.onclick=null;
+else{el.innerHTML='<h2>'+title+'</h2><div id="pat">'+[1,2,3,4,5,6,7,8,9].map(i=>'<i data-d="'+i+'"></i>').join('')+'</div>'+(cc?'<button class="b g" data-a="lkx">✕</button>':'');el.onclick=null;
 const pt=$('#pat');const mv=e=>{const t=e.touches[0],x=document.elementFromPoint(t.clientX,t.clientY);if(x&&x.dataset.d&&!s.includes(x.dataset.d)){s+=x.dataset.d;x.classList.add('on')}e.preventDefault()};
 pt.ontouchstart=mv;pt.ontouchmove=mv;pt.ontouchend=()=>{if(s.length>=4)done();else{s='';pt.querySelectorAll('.on').forEach(i=>i.classList.remove('on'))}}}}
 const unlockUI=()=>{if(!S.pw){$('#lk').style.display='none';return}const T=L[S.lang];ask(S.pw.type,T.en,x=>{if(x===S.pw.v)$('#lk').style.display='none';else{alert(T.wrong);unlockUI()}})};
-function setPw(type){const T=L[S.lang];$('#m').style.display='none';const old=S.pw;S.pw=null;ask(type,T.en,a=>ask(type,T.again,b=>{if(a===b){S.pw={type,v:a};save();$('#lk').style.display='none'}else{alert(T.wrong);S.pw=old;$('#lk').style.display='none'}}))}
-document.addEventListener('click',e=>{const t=e.target,T=L[S.lang];
+function setPw(type){const T=L[S.lang];$('#m').style.display='none';ask(type,T.en,a=>ask(type,T.again,b=>{if(a===b){S.pw={type,v:a};save()}else alert(T.wrong);$('#lk').style.display='none'},1),1)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-c],[data-p],[data-hd],[data-m],[data-bg],[data-nt],[data-dn],[data-od],[data-dw],[data-sh],[data-o],[data-wk]')||e.target,T=L[S.lang];
 if(t.id==='m')return close();
 const a=t.dataset.a,c=t.dataset.c,p=t.dataset.p,hd=t.dataset.hd,m=t.dataset.m,b=t.closest&&t.closest('[data-a]');
 if(a==='roleu'){role='u';localStorage.setItem('ykr','u');$('#rl').style.display='none';render();if(!S.objs.length)newObjModal()}
 else if(a==='rolew')wForm();else if(a==='wgo')wLogin();else if(a==='sync')doSync();
 else if(a==='out'){localStorage.removeItem('ykr');localStorage.removeItem('ykw');location.reload()}
 else if(role==='w'&&!['prev','next','home','tot','shall','shtot','objs','arch'].includes(a)&&!t.closest('[data-sh]')&&!t.closest('[data-o]')&&!t.closest('[data-wk]')){}
-else if(a==='lkx'){$('#lk').style.display='none'}
+else if(a==='mclose')close();else if(a==='lkx'){$('#lk').style.display='none'}
 else if(t.closest('#lk'))return;
 else if(a==='prev'){off--;render()}else if(a==='next'){off++;render()}
 else if(a==='home'){view='main';render()}else if(a==='notes'){view='notes';render()}else if(a==='tot'){view='tot';render()}
 else if(a==='objs'){view='objs';render()}
 else if(a==='arch'){view='arch';render()}
+else if(t.dataset.dw){if(confirm(T.rm+'?')){const m=t.dataset.dw,ds=dates(m,add7(m)).slice(0,7);for(const k in D.att){if(ds.includes(k.split('|')[1]))delete D.att[k]}save();render()}}
+else if(a==='delall'){if(confirm(T.da+'?')){D.att={};save();render()}}
 else if(t.closest('[data-wk]')){const m=t.closest('[data-wk]').dataset.wk;off=Math.round((new Date(m+'T12:00')-new Date(mon(today())+'T12:00'))/604800000);view='main';render()}
 else if(a==='newobj')newObjModal();
 else if(a==='saveobj'){const n=$('#on').value.trim();if(!n)return;const o=mkObj(n);S.objs.push(o);S.cur=o.id;view='main';save();close()}
@@ -121,12 +141,14 @@ else if(t.closest('[data-o]')){S.cur=t.closest('[data-o]').dataset.o;view='main'
 else if(a==='ren')modal('<label>'+T.oa+'</label><input id="rn" value="'+esc(D.name||'')+'"><button class="b" data-a="saveren">'+T.ok+'</button>');
 else if(a==='saveren'){D.name=$('#rn').value.trim();save();close()}
 else if(a==='save'){save();clearTimeout(pt);if(hasCode())push()}
-else if(a==='prt')window.print();
+else if(a==='bk'){backup().then(g=>alert(g?'Documents/'+FSd:'✗'))}
+else if(a==='rs')restore();
+else if(a==='prt'){const PP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PrintPlugin;if(PP)PP.print();else window.print()}
 else if(a==='shall')share(week().length&&(show(week()[0])+' – '+show(week()[6])+'\n\n'+D.people.map(p=>pText(p,week()[6])).join('\n\n')));
 else if(a==='shtot')share(D.people.map(p=>pText(p,D.te||lastDay())).join('\n\n'));
 else if(t.closest('[data-sh]')){const q=D.people.find(x=>x.id===t.closest('[data-sh]').dataset.sh);share(pText(q,D.te||lastDay()))}
 else if(a==='addp'&&D.people.length<50){const q={id:'p'+Date.now(),name:'',start:week()[0]};D.people.push(q);save();render();editP(q.id)}
-else if(a==='set')modal('<label>'+T.fd+'</label><input id="hrs" type="number" inputmode="decimal" value="'+S.hours+'"><label>'+T.lg+'</label><select id="lg">'+Object.keys(L).map(k=>'<option value="'+k+'"'+(k===S.lang?' selected':'')+'>'+L[k].t+'</option>').join('')+'</select><label>'+T.bg+'</label><div style="display:flex;gap:8px">'+['#FBF6E9','#E3F0FF','#E6F5E8','#FFF0DC','#F3E6FA','#EDEDED'].map(c=>'<span class="sw" data-bg="'+c+'" style="background:'+c+(c===S.bg?';outline:3px solid #1F6F6B':'')+'"></span>').join('')+'</div><label>'+T.al+'</label><div style="display:flex;gap:8px"><select id="aon" style="width:auto"><option value="0">—</option><option value="1"'+(S.al&&S.al.on?' selected':'')+'>ON</option></select><input id="at" type="time" value="'+(S.al?S.al.t:'08:00')+'"></div><label>'+T.pw+'</label><div style="display:flex;gap:8px"><button class="b g" style="flex:1" data-a="pwpin">'+T.pin+'</button><button class="b g" style="flex:1" data-a="pwpat">'+T.pat+'</button><button class="b g" style="flex:1" data-a="pwrm">'+T.rm+'</button></div><label>'+T.cd+'</label><input id="uc" value="'+esc(D.code||'')+'"><select id="sh"><option value="0">'+T.sa+': —</option><option value="1"'+(D.showAll?' selected':'')+'>'+T.sa+': ON</option></select><button class="b g" data-a="out">'+T.out+'</button><button class="b" data-a="saveset">'+T.ok+'</button>');
+else if(a==='set')modal('<label>'+T.fd+'</label><input id="hrs" type="number" inputmode="decimal" value="'+S.hours+'"><label>'+T.lg+'</label><select id="lg">'+Object.keys(L).map(k=>'<option value="'+k+'"'+(k===S.lang?' selected':'')+'>'+L[k].t+'</option>').join('')+'</select><label>'+T.bg+'</label><div style="display:flex;gap:8px">'+['#FBF6E9','#E3F0FF','#E6F5E8','#FFF0DC','#F3E6FA','#EDEDED'].map(c=>'<span class="sw" data-bg="'+c+'" style="background:'+c+(c===S.bg?';outline:3px solid #1F6F6B':'')+'"></span>').join('')+'</div><label>'+T.al+'</label><div style="display:flex;gap:8px"><select id="aon" style="width:auto"><option value="0">—</option><option value="1"'+(S.al&&S.al.on?' selected':'')+'>ON</option></select><input id="at" type="time" value="'+(S.al?S.al.t:'08:00')+'"></div><label>'+T.pw+'</label><div style="display:flex;gap:8px"><button class="b g" style="flex:1" data-a="pwpin">'+T.pin+'</button><button class="b g" style="flex:1" data-a="pwpat">'+T.pat+'</button><button class="b g" style="flex:1" data-a="pwrm">'+T.rm+'</button></div><label>'+T.cd+'</label><input id="uc" value="'+esc(D.code||'')+'"><select id="sh"><option value="0">'+T.sa+': —</option><option value="1"'+(D.showAll?' selected':'')+'>'+T.sa+': ON</option></select><button class="b g" data-a="bk">'+T.bk+'</button><button class="b g" data-a="rs">'+T.rs+'</button><button class="b g" data-a="out">'+T.out+'</button><button class="b" data-a="saveset">'+T.ok+'</button>');
 else if(t.dataset.bg){S.bg=t.dataset.bg;save();document.body.style.background=S.bg;t.parentNode.querySelectorAll('.sw').forEach(x=>x.style.outline='');t.style.outline='3px solid #1F6F6B'}
 else if(a==='saveset'){S.hours=parseFloat($('#hrs').value)||8;S.lang=$('#lg').value;S.al={on:$('#aon').value==='1',t:$('#at').value||'08:00'};D.code=($('#uc').value||'').trim();D.showAll=$('#sh').value==='1';save();setAlarm();close()}
 else if(a==='pwpin')setPw('pin');else if(a==='pwpat')setPw('pat');else if(a==='pwrm'){S.pw=null;save()}
@@ -149,3 +171,9 @@ try{view=role==='w'&&S.objs.length>1?'objs':'main';render();if(role==='u'&&!S.ob
 window.addEventListener('online',()=>{if(role==='u'&&S.dirty)push()});
 window.onerror=m=>{try{toast('⚠ '+m)}catch(e){}};
 let atm;document.addEventListener('input',e=>{if(e.target.id==='addr'&&D){D.addr[week()[0]]=e.target.value;clearTimeout(atm);atm=setTimeout(save,700)}});
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{
+if($('#lk').style.display==='flex')return;
+if($('#m').style.display==='flex'){close();return}
+if($('#rl').style.display==='flex'){if($('#wc'))showRole();else A.exitApp();return}
+if(view!=='main'&&D){view='main';render();return}
+A.exitApp()})}catch(e){}
