@@ -15,6 +15,7 @@ h1{font-size:19px;margin:12px 0 6px}input,button{font:inherit}.r{display:grid;gr
 .dot{display:block;width:6px;height:6px;border-radius:50%;background:#B03A2E;margin:2px auto 0}.wk{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:6px;color:#6B6659}.c{font-size:8px!important}
 #ts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2B2A28;color:#fff;padding:8px 16px;border-radius:16px;opacity:0;transition:opacity .3s;z-index:95;pointer-events:none}
 .cw{position:relative;display:inline-block}.dot2{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:#B03A2E;border:1.5px solid #fff}
+#sp{pointer-events:none}
 @media print{.np,#m,#lk,button{display:none!important}}
 </style></head><body>
-<div id="sp"><img src="logo.png" alt=""></div><div id="app"></div><div id="m"></div><div id="lk"></div><div id="rl"></div><div id="ts"></div><script src="app.js"></script></body></html>
+<div id="sp"><img src="logo.png" alt=""></div><div id="app"></div><div id="m"></div><div id="lk"></div><div id="rl"></div><div id="ts"></div><script>setTimeout(function(){var s=document.getElementById("sp");if(s){s.style.opacity=0;setTimeout(function(){s.remove()},400)}},1000)</script><script src="app.js"></script></body></html>

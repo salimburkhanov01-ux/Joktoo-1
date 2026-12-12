@@ -39,11 +39,11 @@ function wkSums(p,to){const r=[];if(!p.start||p.start>to)return r;let m=mon(p.st
 const total=(p,to)=>wkSums(p,to).reduce((a,x)=>a+x[2],0);
 function lastDay(){const ks=Object.keys(D.att).map(k=>k.split('|')[1]).sort();const m=ks.length?ks[ks.length-1]:today();return m>today()?m:today()}
 function toast(m){const e=$('#ts');if(!e)return;e.textContent=m;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1200)}
-const hasCode=()=>S.objs.some(o=>o.code),setD=()=>{D=S.objs.find(o=>o.id===S.cur)||S.objs[0]||null;if(D)S.cur=D.id},mkObj=n=>({id:'o'+Date.now(),name:n,people:[],att:{},hol:{},notes:[],addr:{}});
+const hasCode=()=>S.objs.some(o=>o.code),setD=()=>{D=S.objs.find(o=>o.id===S.cur)||S.objs[0]||null;if(D){S.cur=D.id;D.people=D.people||[];D.att=D.att||{};D.hol=D.hol||{};D.notes=D.notes||[];D.addr=D.addr||{}}},mkObj=n=>({id:'o'+Date.now(),name:n,people:[],att:{},hol:{},notes:[],addr:{}});
 const back='<div style="display:flex;align-items:center;gap:8px;margin:12px 0"><button class="b g" data-a="home">‹</button><b style="font-size:19px">';
 const svgShare='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><line x1="6" y1="12" x2="17" y2="6"/><line x1="6" y1="12" x2="17" y2="18"/><circle cx="6" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/></svg>';
 const svgGear='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.5" stroke-width="3" stroke-dasharray="2.2 2.2"/><circle cx="12" cy="12" r="6.5" stroke-width="2"/><circle cx="12" cy="12" r="2.5" stroke-width="2"/></svg>';
-function render(){setD();if(!D)view='objs';document.body.style.background=S.bg;const f=view==='objs'?rObjs:view==='notes'?rNotes:view==='tot'?rTot:view==='arch'?rArch:rMain;$('#app').innerHTML=f()}
+function render(){setD();if(!D)view='objs';document.body.style.background=S.bg;const f=view==='objs'?rObjs:view==='notes'?rNotes:view==='tot'?rTot:view==='arch'?rArch:rMain;let html;try{html=f()}catch(e){html='<pre style="white-space:pre-wrap;color:#B03A2E">'+esc(String(e&&e.message||e))+'</pre><button class="b" onclick="location.reload()">↻</button>'}$('#app').innerHTML=html}
 function rMain(){const T=L[S.lang],w=week(),nd=new Set(D.notes.map(n=>n.date));
 let h='<div style="display:flex;align-items:center;gap:8px;margin:12px 0 6px">'+(role==='w'&&S.objs.length<2?'':'<button class="b g np" data-a="objs" style="padding:0 12px">‹</button>')+'<b data-a="ren" style="flex:1;font-size:17px">'+esc(D.name||'')+'</b></div><div class="np" style="display:flex;gap:8px;margin-bottom:8px">'+(role==='w'?'':'<button class="b" style="flex:1;background:#B03A2E" data-a="notes">'+T.nt+'</button>')+'<button class="b" style="flex:1" data-a="tot">'+T.ta+'</button><button class="b g" style="flex:1" data-a="arch">'+T.ar+'</button></div>';
 h+='<input id="addr" placeholder="'+T.addr+'" value="'+esc(D.addr[w[0]]||'')+'">';
@@ -145,4 +145,7 @@ function cellModal(k){const T=L[S.lang];const b=(m,l,g)=>'<button class="b'+(g?'
 modal('<b>'+show(k.split('|')[1])+'</b>'+b('1',T.p)+b('0.5',T.h)+b('0',T.a)+'<input id="hv" type="number" inputmode="decimal" placeholder="'+T.hp+'">'+b('h',T.ok)+b('x',T.c,1))}
 function editP(id){const T=L[S.lang],q=D.people.find(x=>x.id===id);
 modal('<label>'+T.nm+'</label><input id="pn" value="'+esc(q.name)+'"><label>'+T.st+'</label><input id="ps" type="date" value="'+(q.start||'')+'"><label>'+T.sp+'</label><input id="pe" type="date" value="'+(q.stop||'')+'"><button class="b" data-a="savep" data-id="'+id+'">'+T.ok+'</button><button class="b g" data-a="delp" data-id="'+id+'" style="color:#B03A2E">✕</button>')}
-view=role==='w'&&S.objs.length>1?'objs':'main';render();if(role==='u'&&!S.objs.length)newObjModal();if(!role)showRole();else if(role==='u'){unlockUI();setAlarm();if(S.dirty)push()}else doSync(1);window.addEventListener('online',()=>{if(role==='u'&&S.dirty)push()});setTimeout(()=>{$('#sp').classList.add('f');setTimeout(()=>$('#sp').remove(),450)},1600);
+try{view=role==='w'&&S.objs.length>1?'objs':'main';render();if(role==='u'&&!S.objs.length)newObjModal();if(!role)showRole();else if(role==='u'){unlockUI();setAlarm();if(S.dirty)push()}else doSync(1)}catch(e){toast('⚠ '+(e&&e.message))}
+window.addEventListener('online',()=>{if(role==='u'&&S.dirty)push()});
+window.onerror=m=>{try{toast('⚠ '+m)}catch(e){}};
+let atm;document.addEventListener('input',e=>{if(e.target.id==='addr'&&D){D.addr[week()[0]]=e.target.value;clearTimeout(atm);atm=setTimeout(save,700)}});
